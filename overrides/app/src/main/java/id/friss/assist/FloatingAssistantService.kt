@@ -126,8 +126,9 @@ class FloatingAssistantService : Service() {
         titleBox.addView(label("FRISS AI", 14f, navy, true))
         titleBox.addView(label("Assistant aktif", 10f, muted))
         header.addView(titleBox, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(headerButton("−") { removePanel() })
+        header.addView(headerButton("−") { resizePanel(false) })
         header.addView(headerButton("＋") { resizePanel(true) })
+        header.addView(headerButton("⌄") { removePanel() })
         header.addView(headerButton("⋯") { showControls() })
         titleBox.setOnTouchListener(PanelDragListener())
         header.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(dp(1), dp(1)) })
@@ -295,6 +296,23 @@ class FloatingAssistantService : Service() {
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             })
         })
+        val panelSizeLabel = label("Ukuran jendela: ${panelWidth} × ${panelHeight}dp", 13f, ink)
+        box.addView(panelSizeLabel)
+        box.addView(SeekBar(this).apply {
+            max = 100; progress = panelWidth - 260
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) {
+                    if (!user) return
+                    panelWidth = 260 + p
+                    panelHeight = (340 + p * 2.2f).toInt().coerceIn(340, 560)
+                    prefs.edit().putInt("panel_width", panelWidth).putInt("panel_height", panelHeight).apply()
+                    panelParams?.let { it.width = dp(panelWidth); it.height = dp(panelHeight); try { panel?.let { v -> windowManager.updateViewLayout(v, it) } } catch (_: Exception) { } }
+                    panelSizeLabel.text = "Ukuran jendela: ${panelWidth} × ${panelHeight}dp"
+                }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        })
         val opacityLabel = label("Transparansi tombol: $opacity%", 13f, ink)
         box.addView(opacityLabel)
         box.addView(SeekBar(this).apply {
@@ -324,9 +342,11 @@ class FloatingAssistantService : Service() {
             })
         }
         box.addView(label("Kecerahan layar", 13f, ink)); box.addView(brightnessSeek)
-        android.app.AlertDialog.Builder(this).setTitle("Kontrol FRISS Assist").setView(box)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle("Kontrol FRISS Assist").setView(box)
             .setPositiveButton("Selesai", null)
-            .setNeutralButton("Matikan overlay") { _, _ -> stopSelf() }.show()
+            .setNeutralButton("Matikan overlay") { _, _ -> stopSelf() }.create()
+        try { dialog.window?.setType(overlayType()) } catch (_: Exception) { }
+        dialog.show()
     }
 
     private inner class BubbleDragListener : View.OnTouchListener {
