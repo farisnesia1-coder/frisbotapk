@@ -28,7 +28,7 @@ import android.widget.Toast
 
 class FloatingAssistantService : Service() {
     private lateinit var windowManager: WindowManager
-    private var bubble: TextView? = null
+    private var bubble: View? = null
     private var panel: LinearLayout? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var opacity = 85
