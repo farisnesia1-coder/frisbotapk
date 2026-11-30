@@ -78,7 +78,8 @@ class MainActivity : Activity() {
                 if (result.optBoolean("valid")) runOnUiThread { loadAppConfig(); buildHomeUi() }
                 else runOnUiThread { prefs.edit().remove("license_key").apply(); showActivation(result.optString("error", "Lisensi tidak aktif.")) }
             } catch (e: Exception) {
-                runOnUiThread { showActivation("Tidak dapat memeriksa lisensi. Periksa koneksi internet lalu coba lagi.") }
+                val message = e.message?.takeIf { it.isNotBlank() } ?: "Periksa koneksi internet lalu coba lagi."
+                runOnUiThread { showActivation("Gagal memeriksa lisensi: $message") }
             }
         }
     }
@@ -118,7 +119,10 @@ class MainActivity : Activity() {
                         prefs.edit().putString("license_key", value).apply()
                         runOnUiThread { loadAppConfig(); buildHomeUi() }
                     } else runOnUiThread { showActivation(result.optString("error", "Lisensi tidak valid.")) }
-                } catch (_: Exception) { runOnUiThread { showActivation("Gagal terhubung. Coba lagi saat internet stabil.") } }
+                } catch (e: Exception) {
+                    val message = e.message?.takeIf { it.isNotBlank() } ?: "Coba lagi saat internet stabil."
+                    runOnUiThread { showActivation("Gagal menghubungi server: $message") }
+                }
             }
         })
         body.addView(text("Mau punya akses?", 13f, muted, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(22), 0, dp(8)) })
@@ -248,9 +252,20 @@ class MainActivity : Activity() {
         c.requestMethod = "POST"; c.connectTimeout = 20000; c.readTimeout = 60000; c.doOutput = true
         c.setRequestProperty("Content-Type", "application/json")
         c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-        val stream = if (c.responseCode in 200..299) c.inputStream else c.errorStream
-        val raw = stream.bufferedReader().use { it.readText() }
-        if (c.responseCode !in 200..299) throw Exception(JSONObject(raw).optString("error", "HTTP " + c.responseCode))
+        val code = c.responseCode
+        val stream = if (code in 200..299) c.inputStream else c.errorStream
+        val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+        if (code !in 200..299) {
+            val message = try {
+                val json = JSONObject(raw)
+                json.optString("error").takeIf { it.isNotBlank() }
+                    ?: json.optString("message").takeIf { it.isNotBlank() }
+                    ?: "HTTP $code"
+            } catch (_: Exception) {
+                "HTTP $code"
+            }
+            throw Exception(message)
+        }
         return JSONObject(raw)
     }
 
