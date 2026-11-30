@@ -101,7 +101,7 @@ class MainActivity : Activity() {
         body.addView(text("Aktivasi lisensi", 18f, ink, true))
         body.addView(text("Masukkan license key untuk mulai menggunakan FRISS Assist.", 13f, muted).apply { setPadding(0, dp(6), 0, dp(14)) })
         val key = EditText(this).apply {
-            hint = "FR-XXXXXX-XXXXXX"; textSize = 14f; singleLine = true
+            hint = "FR-XXXXXX-XXXXXX"; textSize = 14f; isSingleLine = true
             setTextColor(ink); setHintTextColor(0xFF9AA8B9.toInt()); setPadding(dp(14), dp(13), dp(14), dp(13))
             background = bg(pale, 13); inputType = 0x00000001 or 0x00001000
         }
@@ -187,7 +187,7 @@ class MainActivity : Activity() {
     private fun logout() {
         stopService(Intent(this, FloatingAssistantService::class.java))
         prefs.edit().remove("license_key").remove("history").apply()
-        history.clear(); messages.removeAllViews()
+        while (history.length() > 0) history.remove(0); messages.removeAllViews()
         showActivation("Kamu sudah logout dari FRISS Assist.")
     }
 
