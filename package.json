@@ -1,0 +1,9 @@
+{
+  "name": "frisbotapk-edgeone",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FRISS Assist repository with FRISS Control Panel EdgeOne backend",
+  "dependencies": {
+    "@edgeone/pages-blob": "^0.0.14"
+  }
+}
