@@ -172,8 +172,10 @@ class FloatingAssistantService : Service() {
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = (bubbleParams?.x ?: dp(18)).coerceIn(0, resources.displayMetrics.widthPixels - dp(panelWidth))
-            y = ((bubbleParams?.y ?: dp(180)) + dp(68)).coerceAtMost(resources.displayMetrics.heightPixels - dp(panelHeight) - dp(40))
+            val defaultX = (bubbleParams?.x ?: dp(18)).coerceIn(0, maxOf(0, resources.displayMetrics.widthPixels - dp(panelWidth)))
+            val defaultY = ((bubbleParams?.y ?: dp(180)) + dp(68)).coerceIn(0, maxOf(0, resources.displayMetrics.heightPixels - dp(panelHeight) - dp(40)))
+            x = prefs.getInt("panel_x", defaultX).coerceIn(0, maxOf(0, resources.displayMetrics.widthPixels - dp(panelWidth)))
+            y = prefs.getInt("panel_y", defaultY).coerceIn(0, maxOf(0, resources.displayMetrics.heightPixels - dp(panelHeight) - dp(40)))
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
         panel = root; panelParams = lp
@@ -364,6 +366,11 @@ class FloatingAssistantService : Service() {
                     return true
                 }
                 MotionEvent.ACTION_UP -> {
+                    if (moved) {
+                        val maxX = maxOf(0, resources.displayMetrics.widthPixels - dp(bubbleSize))
+                        lp.x = if (lp.x + dp(bubbleSize) / 2 < resources.displayMetrics.widthPixels / 2) 0 else maxX
+                        try { windowManager.updateViewLayout(v, lp) } catch (_: Exception) { }
+                    }
                     prefs.edit().putInt("bubble_x", lp.x).putInt("bubble_y", lp.y).apply()
                     if (!moved) v.performClick()
                     return true
@@ -385,7 +392,10 @@ class FloatingAssistantService : Service() {
                     try { panel?.let { windowManager.updateViewLayout(it, lp) } } catch (_: Exception) { }
                     return true
                 }
-                MotionEvent.ACTION_UP -> return true
+                MotionEvent.ACTION_UP -> {
+                    prefs.edit().putInt("panel_x", lp.x).putInt("panel_y", lp.y).apply()
+                    return true
+                }
             }
             return false
         }
