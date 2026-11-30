@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f8ff"><title>FRISS CONTROL PANEL</title>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css" onerror="this.onerror=null;this.href='/control-panel/style.css'">
 </head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -25,4 +25,4 @@
 <section id="page-server" class="page hidden"><div class="panel"><h3>Server Config</h3><form id="serverForm" class="form-grid"><div class="wide"><label><input type="checkbox" name="maintenance"> Maintenance mode</label></div><div class="wide"><label>Pesan maintenance</label><input name="maintenanceMessage"></div><div><label>Versi minimum</label><input name="minimumVersion" placeholder="1.0.0"></div><div><label>Pengumuman</label><input name="announcement"></div><div><label>Versi terbaru</label><input name="latestVersion" placeholder="1.1.0"></div><div class="wide"><label>Changelog update</label><input name="changelog" placeholder="Perbaikan dan peningkatan"></div><div class="wide"><label>URL update APK (opsional)</label><input name="updateUrl" type="url" placeholder="https://..."></div><div class="wide"><label><input type="checkbox" name="forceUpdate"> Wajib update</label></div><button class="primary">Simpan pengaturan</button></form></div></section>
 <section id="page-logs" class="page hidden"><div class="panel"><h3>Activity Logs</h3><div id="logsTable" class="table-wrap"></div></div></section>
 <section id="page-backup" class="page hidden"><div class="panel"><h3>Backup & Restore</h3><p class="muted">API key tidak disertakan dalam backup.</p><div class="actions"><a class="primary link-btn" href="/control-panel/api/backup">Unduh backup JSON</a><label class="secondary upload-btn">Pulihkan backup<input id="restoreFile" type="file" accept="application/json"></label></div></div></section>
-</main></div><script src="./app.js"></script></body></html>
+</main></div><script src="./app.js" onerror="this.onerror=null;this.src='/control-panel/app.js'"></script></body></html>
