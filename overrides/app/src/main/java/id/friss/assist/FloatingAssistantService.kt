@@ -20,6 +20,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -63,12 +64,20 @@ class FloatingAssistantService : Service() {
 
     private fun showBubble() {
         if (bubble != null) return
-        val view = TextView(this).apply {
-            text = "AF"; textSize = 21f; gravity = Gravity.CENTER
-            setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(blue); setStroke(dp(2), Color.WHITE) }
-            alpha = opacity / 100f; elevation = dp(8).toFloat()
-            setOnClickListener { togglePanel() }; setOnTouchListener(DragTouchListener())
+        val view = ImageView(this).apply {
+            setImageResource(R.drawable.ic_friss_robot)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.WHITE)
+                setStroke(dp(2), 0xFF16BDF5.toInt())
+            }
+            alpha = opacity / 100f
+            elevation = dp(8).toFloat()
+            contentDescription = "Tombol panel FRISS ASSIST"
+            setOnClickListener { togglePanel() }
+            setOnTouchListener(DragTouchListener())
         }
         val lp = WindowManager.LayoutParams(dp(bubbleSize), dp(bubbleSize), overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply {
