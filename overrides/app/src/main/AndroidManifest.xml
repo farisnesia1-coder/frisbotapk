@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:allowBackup="false"
-        android:label="ASISTEN FRISS"
+        android:label="FRISS Assist"
         android:icon="@drawable/ic_friss_robot"
         android:roundIcon="@drawable/ic_friss_robot"
         android:theme="@style/AppTheme"
