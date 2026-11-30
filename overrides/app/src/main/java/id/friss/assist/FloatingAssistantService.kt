@@ -275,9 +275,20 @@ class FloatingAssistantService : Service() {
         c.requestMethod = "POST"; c.connectTimeout = 20000; c.readTimeout = 60000; c.doOutput = true
         c.setRequestProperty("Content-Type", "application/json")
         c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-        val stream = if (c.responseCode in 200..299) c.inputStream else c.errorStream
-        val raw = stream.bufferedReader().use { it.readText() }
-        if (c.responseCode !in 200..299) throw Exception(JSONObject(raw).optString("error", "HTTP " + c.responseCode))
+        val code = c.responseCode
+        val stream = if (code in 200..299) c.inputStream else c.errorStream
+        val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+        if (code !in 200..299) {
+            val message = try {
+                val json = JSONObject(raw)
+                json.optString("error").takeIf { it.isNotBlank() }
+                    ?: json.optString("message").takeIf { it.isNotBlank() }
+                    ?: "HTTP $code"
+            } catch (_: Exception) {
+                "HTTP $code"
+            }
+            throw Exception(message)
+        }
         return JSONObject(raw)
     }
 
