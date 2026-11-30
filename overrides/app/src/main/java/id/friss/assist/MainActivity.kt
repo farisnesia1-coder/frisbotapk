@@ -122,7 +122,7 @@ class MainActivity : Activity() {
             }
         })
         body.addView(text("Mau punya akses?", 13f, muted, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(22), 0, dp(8)) })
-        body.addView(button("Beli lisensi via WhatsApp", false) { buyLicense() })
+        body.addView(button("Mau punya akses? Beli lisensi", false) { buyLicense() })
         body.addView(text("CONTACT ADMIN", 11f, muted, true).apply { setPadding(0, dp(30), 0, dp(10)) })
         addContact(body, "Telegram", "@farisisheree", "https://t.me/farisisheree")
         addContact(body, "TikTok", "@frissanjaymabar", "https://www.tiktok.com/@frissanjaymabar?_r=1&_t=ZS-9BqFbI3hbDY")
@@ -185,9 +185,19 @@ class MainActivity : Activity() {
     }
 
     private fun logout() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Logout dari FRISS Assist?")
+            .setMessage("License key dan riwayat chat yang tersimpan di aplikasi akan dihapus dari perangkat ini.")
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Logout") { _, _ -> performLogout() }
+            .show()
+    }
+
+    private fun performLogout() {
         stopService(Intent(this, FloatingAssistantService::class.java))
         prefs.edit().remove("license_key").remove("history").apply()
-        while (history.length() > 0) history.remove(0); messages.removeAllViews()
+        while (history.length() > 0) history.remove(0)
+        messages.removeAllViews()
         showActivation("Kamu sudah logout dari FRISS Assist.")
     }
 
