@@ -121,7 +121,7 @@ class MainActivity : Activity() {
                 } catch (_: Exception) { runOnUiThread { showActivation("Gagal terhubung. Coba lagi saat internet stabil.") } }
             }
         })
-        body.addView(text("Belum punya akses?", 13f, muted, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(22), 0, dp(8)) })
+        body.addView(text("Mau punya akses?", 13f, muted, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(22), 0, dp(8)) })
         body.addView(button("Beli lisensi via WhatsApp", false) { buyLicense() })
         body.addView(text("CONTACT ADMIN", 11f, muted, true).apply { setPadding(0, dp(30), 0, dp(10)) })
         addContact(body, "Telegram", "@farisisheree", "https://t.me/farisisheree")
