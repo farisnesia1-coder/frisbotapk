@@ -14,7 +14,7 @@ FRISS Assist's existing APK/build files are left untouched. The admin dashboard 
 3. Use the Node.js Cloud Functions runtime (the API entry is under `cloud-functions/`).
 4. Install dependencies from the root `package.json` (it includes `@edgeone/pages-blob`).
 5. Add these environment variables in EdgeOne project settings:
-   - `ADMIN_USERNAME`: admin login username.\n   - `ADMIN_PASSWORD`: unique password, at least 12 characters.
+   - `ADMIN_USERNAME`: set this to `frisadmin` for the requested admin login.\n   - `ADMIN_PASSWORD`: unique password, at least 12 characters.
    - `SESSION_SECRET`: random secret, at least 32 characters.
    - `DATA_ENCRYPTION_KEY`: 64 hexadecimal characters (32 bytes).
 6. Deploy, then open `https://YOUR-DOMAIN/control-panel/`.
