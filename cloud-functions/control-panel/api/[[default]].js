@@ -20,11 +20,11 @@ async function body(req){const raw=await req.text();if(raw.length>1024*1024)thro
 function safe(l){const exp=Date.parse(l.expiresAt||"");const status=l.blocked?"blocked":(!exp||exp<=Date.now()?"expired":"active");return {...l,status,remainingDays:status==="active"?Math.ceil((exp-Date.now())/86400000):0}}
 function makeKey(){return "FR-"+crypto.randomBytes(3).toString("hex").toUpperCase()+"-"+crypto.randomBytes(3).toString("hex").toUpperCase()}
 function addLog(d,action,detail){d.logs.unshift({id:crypto.randomUUID(),action,detail,at:new Date().toISOString()});d.logs=d.logs.slice(0,500)}
-function originAllowed(req){const origin=req.headers.get("origin");if(!origin)return true;try{return new URL(origin).host===new URL(req.url).host}catch{return false}}
+function originAllowed(req,env={}){const origin=req.headers.get("origin");if(!origin)return true;try{const parsed=new URL(origin);const allowed=String(env.ALLOWED_ORIGINS||"https://botapk.edgeone.dev").split(",").map(x=>x.trim()).filter(Boolean);return parsed.host===new URL(req.url).host||allowed.includes(parsed.origin)}catch{return false}}
 export async function onRequest(context){
  const req=context.request,env=context.env||{},url=new URL(req.url),p=url.pathname.replace(/^\/control-panel\/api/,"")||"/";
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Methods":"GET,POST,DELETE,OPTIONS","Access-Control-Allow-Headers":"Content-Type"}});
- if(!originAllowed(req))return json({error:"Origin tidak diizinkan."},403);
+ if(!originAllowed(req,env))return json({error:"Origin tidak diizinkan."},403);
  try{
   if(p==="/login"&&req.method==="POST"){const b=await body(req),admin=String(env.ADMIN_PASSWORD||"");const adminUser=String(env.ADMIN_USERNAME||"");if(admin.length<12||adminUser.length<3||secret(env).length<32)return json({error:"ADMIN_USERNAME, ADMIN_PASSWORD, dan SESSION_SECRET harus disetel di EdgeOne."},503);const a=Buffer.from(String(b.password||"")),z=Buffer.from(admin),u=Buffer.from(String(b.username||"")),v=Buffer.from(adminUser);const passOk=a.length===z.length&&crypto.timingSafeEqual(a,z),userOk=u.length===v.length&&crypto.timingSafeEqual(u,v);if(!passOk||!userOk)return json({error:"Username atau password salah."},401);return json({ok:true},200,{"Set-Cookie":sessionCookie(env)})}
   if(p==="/logout"&&req.method==="POST")return json({ok:true},200,{"Set-Cookie":clearCookie()});
